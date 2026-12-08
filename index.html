@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--PAGE-START-->
+<title>TaskFlow Lite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!--HEAD-END-->
+</head>
+<body>
+<!--BODY-START-->
+<header class="strip band">
+  <div class="strip-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="8" height="24" rx="2"/><rect x="12" y="4" width="8" height="15" rx="2"/><rect x="22" y="4" width="8" height="9" rx="2"/></svg>
+      <div>
+        <h1>TaskFlow Lite</h1>
+        <p class="proj">Estudio Brisa · tablero del equipo</p>
+      </div>
+    </div>
+    <div class="prog">
+      <p class="prog-txt"><strong id="pDone">0</strong> de <span id="pTotal">0</span> tareas hechas</p>
+      <div class="bar" aria-hidden="true"><span id="pBar"></span></div>
+    </div>
+    <div class="hdr-actions">
+      <span id="saved" class="saved" role="status"></span>
+      <button id="btnNew" class="btn primary" type="button" title="Nueva tarea (N)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Nueva tarea <kbd>N</kbd>
+      </button>
+      <button id="btnCmd" class="btn ghost" type="button" title="Buscar un comando (Ctrl + K)">Comandos <kbd>Ctrl K</kbd></button>
+      <button id="btnHelp" class="btn ghost round" type="button" title="Ayuda y atajos (?)" aria-label="Ayuda y atajos">?</button>
+    </div>
+  </div>
+</header>
+
+<section class="tools band" aria-label="Buscar y filtrar">
+  <div class="tools-in">
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+      <input id="q" type="search" placeholder="Buscar tareas" aria-label="Buscar tareas" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <div class="filters">
+      <div class="chips" id="fMembers" role="group" aria-label="Filtrar por persona"></div>
+      <div class="chips" id="fPrio" role="group" aria-label="Filtrar por prioridad"></div>
+    </div>
+    <p class="count" id="count"></p>
+    <button id="clearF" class="link" type="button" hidden>Quitar filtros</button>
+    <label class="switch" title="Muestra u oculta las teclas rápidas en los botones">
+      <input type="checkbox" id="kbdToggle" checked><span aria-hidden="true"></span>Ver atajos
+    </label>
+  </div>
+  <div id="tip" class="tip" hidden>
+    <p><strong>¿Primera vez?</strong> Arrastra una tarjeta para cambiarla de columna, o usa sus flechas
+      <span class="mini">‹ ›</span>.<span class="tip-more"> Escribe tareas rápido con <code>@persona</code> <code>!alta</code> <code>#cliente</code> <code>mañana</code>.
+      Pulsa <kbd>?</kbd> para ver todos los atajos.</span></p>
+    <button id="tipClose" class="link" type="button">Entendido</button>
+  </div>
+</section>
+
+<main class="board-wrap band">
+  <div id="board" class="board" aria-label="Tablero de tareas"></div>
+  <p class="foot">Datos de ejemplo. Los cambios se guardan solo en este navegador.</p>
+</main>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastMsg" role="status" aria-live="polite"></span>
+  <button id="toastUndo" type="button">Deshacer <kbd>Ctrl Z</kbd></button>
+</div>
+<div id="sr" class="sr" aria-live="assertive"></div>
+
+<dialog id="dlgTask" aria-labelledby="dlgTaskTitle">
+  <form id="taskForm" method="dialog" novalidate>
+    <h2 id="dlgTaskTitle">Editar tarea</h2>
+    <label class="field" for="fTitle">Qué hay que hacer
+      <input id="fTitle" type="text" maxlength="120" autocomplete="off">
+    </label>
+    <p id="fTitleErr" class="err" hidden>Escribe un título para la tarea.</p>
+    <label class="field" for="fDesc">Detalles <span class="opt">(opcional)</span>
+      <textarea id="fDesc" rows="3" maxlength="600"></textarea>
+    </label>
+    <fieldset class="field"><legend>Responsable</legend><div id="fWho" class="seg"></div></fieldset>
+    <fieldset class="field"><legend>Prioridad</legend><div id="fPri" class="seg"></div></fieldset>
+    <div class="row2">
+      <label class="field" for="fTag">Cliente o etiqueta
+        <input id="fTag" type="text" list="tagList" maxlength="30" autocomplete="off">
+      </label>
+      <label class="field" for="fDue">Fecha límite
+        <input id="fDue" type="date">
+      </label>
+    </div>
+    <label class="field" for="fCol">Columna
+      <select id="fCol"></select>
+    </label>
+    <datalist id="tagList"></datalist>
+    <div class="dlg-actions">
+      <button id="fDelete" class="btn danger" type="button">Eliminar</button>
+      <span class="grow"></span>
+      <button id="fCancel" class="btn ghost-dark" type="button">Cancelar</button>
+      <button id="fSave" class="btn primary" type="submit">Guardar <kbd>Ctrl ↵</kbd></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgCmd" class="cmd" aria-label="Comandos">
+  <input id="cmdQ" type="text" placeholder="Escribe un comando: nueva, filtrar, deshacer…" aria-label="Buscar comando" autocomplete="off">
+  <ul id="cmdList" role="listbox" aria-label="Comandos"></ul>
+  <p class="cmd-foot"><kbd>↑</kbd><kbd>↓</kbd> elegir · <kbd>↵</kbd> ejecutar · <kbd>Esc</kbd> cerrar</p>
+</dialog>
+
+<dialog id="dlgHelp" aria-labelledby="helpTitle">
+  <div class="help">
+    <h2 id="helpTitle">Cómo usar TaskFlow Lite</h2>
+    <ol class="steps">
+      <li><strong>Crea tareas</strong> con «+ Añadir tarea» al final de cada columna o con el botón «Nueva tarea».</li>
+      <li><strong>Muévelas</strong> arrastrándolas, con las flechas ‹ › de cada tarjeta, o con <kbd>Shift</kbd> + flechas.</li>
+      <li><strong>Edita</strong> con un clic en la tarjeta. Si te equivocas, pulsa «Deshacer».</li>
+    </ol>
+    <h3>Escritura rápida</h3>
+    <p class="syntax">Al crear una tarea puedes escribir todo en una línea:<br>
+      <code>Logo nuevo @ana !alta #gym mañana</code> → asignada a Ana, prioridad alta, cliente Gym Norte, vence mañana.</p>
+    <h3>Atajos de teclado</h3>
+    <div class="scroll">
+      <table class="keys">
+        <tbody id="keysBody"></tbody>
+      </table>
+    </div>
+    <div class="dlg-actions"><span class="grow"></span><button id="helpClose" class="btn primary" type="button">Cerrar</button></div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<!--BODY-END-->
+</body>
+</html>
